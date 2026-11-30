@@ -457,7 +457,7 @@ export function buildServer(app: AppContext, token: ApiToken, opts: { restartSch
         'radarr.monitor_collection': mode.optional(),
       }).optional().describe('Per kind of change: off, review (waits for approval) or auto (applies on its own when dry run is off).'),
       radarrSonarrCapPerRun: z.number().int().min(0).max(200).optional().describe('Most titles sent to Radarr/Sonarr per run.'),
-      releasedOnly: z.boolean().optional().describe('Only send titles that are already released.'),
+      releasedOnly: z.boolean().optional().describe('Runs only suggest titles that are already released. Titles sent by hand with send_missing_titles are not held back.'),
       imdbRoute: z.enum(['direct', 'kometa_service', 'snapshot']).optional(),
       snapshotUrl: z.string().optional().describe('For the snapshot IMDb route.'),
       filmLibraries: z.union([z.literal('all'), z.array(z.string()).min(1)]).optional().describe('Film libraries that film collections draw from: "all", or names or ids from get_settings.'),
@@ -704,7 +704,7 @@ export function buildServer(app: AppContext, token: ApiToken, opts: { restartSch
 
   server.registerTool('send_missing_titles', {
     title: 'Send missing titles to Radarr or Sonarr',
-    description: 'Send titles a collection is missing (keys from list_missing) to Radarr (films) or Sonarr (shows), with the defaults from get_radarr_sonarr_options and this collection\'s own options. Up to the per-run cap. With sendNow false they wait in Review instead.',
+    description: 'Send titles a collection is missing (keys from list_missing) to Radarr (films) or Sonarr (shows), with the defaults from get_radarr_sonarr_options and this collection\'s own options. Up to the per-run cap. With sendNow false they wait in Review instead. A title that is not released yet is sent too; Radarr holds it until its minimum availability.',
     inputSchema: { collectionId: z.number().int().positive(), keys: z.array(z.string()).min(1).max(200), sendNow: z.boolean().optional().describe('Default true.') },
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   }, async (a) => {

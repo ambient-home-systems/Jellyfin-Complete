@@ -2,6 +2,13 @@
 
 Versions follow [semantic versioning](https://semver.org). The release workflow publishes the section matching a tag as that release's notes. 0.5.0 is the first published release.
 
+## 0.23.0 — 30 Nov 2026
+
+- **Missing titles: a title you pick is sent even if it isn't out yet.** An announced movie was skipped as "not released yet", so there was no way to put one in Radarr to keep track of it.
+  - This covers **Send to Radarr/Sonarr**, **Add to Inbox instead** and Claude's `send_missing_titles`.
+  - Leave **Minimum availability** on Released: Radarr monitors the movie and starts looking for it once it's released.
+  - The Settings rule, now worded **Only suggest titles that are already released**, still holds back the sends that runs suggest.
+
 ## 0.22.2 — 20 Nov 2026
 
 - **Missing titles: shorts that IMDb calls a "video" are left out.** A short released on disc (The Turbo-Charged Prelude for 2 Fast 2 Furious, Los Bandoleros, Fast & Furious 6: Take Control) has IMDb's type "video", the same as a full-length direct-to-video movie, so 0.22.0 kept it.

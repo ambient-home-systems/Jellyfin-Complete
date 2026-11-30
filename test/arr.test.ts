@@ -130,9 +130,11 @@ describe('sending missing films to Radarr (ADR-007)', () => {
     const flash = (r: Response) => { const u = new URL(r.headers.get('location')!, 'http://x'); return `${u.searchParams.get('ok') ?? ''}${u.searchParams.get('err') ?? ''}`; };
     app.updateSettings({ guardrails: { arrCapPerRun: 2, releasedOnly: true } });
     expect(flash(await send(['tmdb:10676', 'tmdb:23202', 'tmdb:999001']))).toMatch(/Select up to 2/);
-    // An unreleased film is re-checked and skipped, not added.
-    expect(flash(await send(['tmdb:10676', 'tmdb:999001']))).toMatch(/Sent 1 to Radarr\. Skipped Halloween Forever \(not released yet \(announced\)\)/);
-    expect(radarr.calls.filter((c) => c.method === 'POST' && c.path === '/movie').map((c) => c.body.tmdbId)).toEqual([10676]);
+    // A film chosen by hand is sent even when it isn't released yet; Radarr's minimum availability holds the download.
+    expect(flash(await send(['tmdb:10676', 'tmdb:999001']))).toMatch(/Sent 2 to Radarr\./);
+    const posts = radarr.calls.filter((c) => c.method === 'POST' && c.path === '/movie');
+    expect(posts.map((c) => c.body.tmdbId).sort()).toEqual([10676, 999001]);
+    expect(posts.every((c) => c.body.minimumAvailability === 'released')).toBe(true);
     // "Add to Inbox instead" queues it; the next run keeps it.
     expect(flash(await send(['tmdb:23202'], { mode: 'review' }))).toMatch(/1 added to your Inbox/);
     await runPipeline(app, { job: 'manual', trigger: 'manual', index: false });

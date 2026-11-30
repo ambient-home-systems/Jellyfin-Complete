@@ -1,5 +1,5 @@
 // Radarr and Sonarr in the pipeline (ADR-007, ADR-027): propose adds for missing titles, run the guardrails, apply.
-// Every add re-checks live: released, not already present, not excluded. Nothing here removes anything from Radarr/Sonarr.
+// Every add re-checks live: not already present, not excluded, and (unless chosen by hand) released. Nothing here removes anything from Radarr/Sonarr.
 import { and, eq, inArray, isNull, lte, or } from 'drizzle-orm';
 import type { AppContext } from '../app-context.js';
 import { action, definitionArr, type ActionType, type ArrOptions } from '../db/schema.js';
@@ -103,7 +103,7 @@ export async function executeArrDue(app: AppContext, now = Date.now(), onlyIds?:
     .all();
   const releasedOnly = app.settings().guardrails.releasedOnly;
   for (const a of due) {
-    const p = (a.payload ?? {}) as { app?: ArrApp; term?: string; radarrCollectionIds?: number[]; collectionTitle?: string; options?: ArrOptions };
+    const p = (a.payload ?? {}) as { app?: ArrApp; term?: string; radarrCollectionIds?: number[]; collectionTitle?: string; options?: ArrOptions; manual?: boolean };
     const which: ArrApp = a.type === 'sonarr.add_series' ? 'sonarr' : 'radarr';
     const title = a.item?.name ?? p.collectionTitle ?? p.term ?? '?';
     const set = (status: 'applied' | 'failed' | 'superseded', extra: Record<string, unknown> = {}) =>
@@ -118,7 +118,8 @@ export async function executeArrDue(app: AppContext, now = Date.now(), onlyIds?:
         continue;
       }
       const t = p.term ? await c.lookup(p.term) : null;
-      const skip = !t ? `not found in ${label(which)}` : t.inLibrary ? `already in ${label(which)}` : t.excluded ? `excluded in ${label(which)}` : releasedOnly && !t.released ? `not released yet (${t.status})` : null;
+      // A title chosen by hand may be unreleased: Radarr/Sonarr hold it until its minimum availability or air date.
+      const skip = !t ? `not found in ${label(which)}` : t.inLibrary ? `already in ${label(which)}` : t.excluded ? `excluded in ${label(which)}` : releasedOnly && !p.manual && !t.released ? `not released yet (${t.status})` : null;
       if (skip || !t) { set('superseded', { error: skip }); result.skipped.push({ title: t?.title ?? title, why: skip ?? 'not found' }); continue; }
       const id = await c.add(t, { ...arrOptions(app, which, a.definitionId), ...(p.options ?? {}) }); // a send can carry its own options
       set('applied', { before: { inLibrary: false }, after: { id, title: t.title, year: t.year, term: p.term } });
