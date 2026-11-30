@@ -245,7 +245,8 @@ Frames are kept in `/config/frames` until the file changes.
 - **Films and series only.** IMDb's shorts (by type, by the genre Short, or under 40 minutes), TV specials, video games and music videos are left out, even when a list or keyword names them. MDBList, TMDb and Letterboxd lists don't say what kind each title is; with a TMDb key, the app looks up each missing movie's runtime and leaves out anything under 40 minutes. A large list takes a few runs to check.
 - **Posters.** With a TMDb key, each row shows the title's poster.
 
-- **Checks.** Before every send, the app checks again that the title is released, not already in Radarr/Sonarr, and not on their exclusion list.
+- **Checks.** Before every send, the app checks again that the title is not already in Radarr/Sonarr and not on their exclusion list. Sends that runs suggest are also limited to released titles (Settings, **Only suggest titles that are already released**).
+- **Titles not out yet.** A title you pick here is sent even if it isn't released. Leave **Minimum availability** on Released: Radarr adds and monitors the movie, and starts looking for it once it's released. Announced or In cinemas let Radarr download earlier, which for an unreleased movie mostly finds fakes.
 - **Limits.** Sends are capped, 10 at a time by default (Settings → Approvals). Nothing is ever removed from Radarr or Sonarr.
 - **Movie series.** For a collection with TMDb collection sources, **Monitor in Radarr** lets Radarr add the missing movies itself as they're released.
 - **Automatic sending.** To have runs suggest sends, tick **Send missing titles…** on the collection's Sources tab. They follow the Radarr and Sonarr approval settings, Ask me to begin with.

@@ -14,7 +14,7 @@ Started 3 Nov, after the Phase 1 dry run on the server checked out.
 
 Each add is checked first:
 
-- **Released:** in Radarr, status `released` or a past digital/physical release; in Sonarr, aired and not `upcoming`.
+- **Released:** in Radarr, status `released` or a past digital/physical release; in Sonarr, aired and not `upcoming`. Required for adds a run suggests, not for titles chosen by hand.
 - **Not already in Radarr/Sonarr.**
 - **Not on their exclusion list.**
 

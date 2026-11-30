@@ -1,6 +1,6 @@
 /** @jsxImportSource hono/jsx */
 // Missing (Phase 2, docs/mockups/missing.html): what each collection's sources list that you don't own, and sending it
-// to Radarr or Sonarr. Every send re-checks released, already present and excluded first (ADR-007).
+// to Radarr or Sonarr. Every send re-checks already present and excluded first (ADR-007); a title chosen here may be unreleased.
 import type { FC } from 'hono/jsx';
 import { Csrf, Icon, InboxTabs, type InboxCounts } from '../ui.js';
 import type { ArrOptions } from '../../db/schema.js';
@@ -196,7 +196,7 @@ export const Missing: FC<{ m: MissingPageModel; csrf: string; inbox: InboxCounts
                   <div class="section-head"><h2 id="send-h">Send to {app}</h2></div>
                   <p class="hint">Defaults come from Settings → Extras.</p>
                   <ArrOptionsFields which={m.which} values={m.values} choices={m.choices} idPrefix="send" />
-                  <p class="hint">Each title is checked first: released, not in {app}, not excluded. Up to {m.cap} per send, straight away.</p>
+                  <p class="hint">Each title is checked first: not in {app}, not excluded. One that isn’t out yet is added and waits there for its release. Up to {m.cap} per send, straight away.</p>
                   <div class="actions-row">
                     <button class="btn primary" type="submit" name="mode" value="send"><Icon name="plus" /> Send to {app}</button>
                     <button class="btn" type="submit" name="mode" value="review" title="Add them to Collection changes, to approve later">Add to Inbox instead</button>

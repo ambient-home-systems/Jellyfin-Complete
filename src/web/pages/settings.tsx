@@ -144,8 +144,8 @@ export const SettingsApprovals: FC<{ s: Settings; csrf: string }> = ({ s, csrf }
           <div class="field"><label for="cap">Radarr and Sonarr sends per run</label><input id="cap" name="arrCapPerRun" type="number" min={0} max={200} value={String(s.guardrails.arrCapPerRun)} class="num" /><span class="hint">More than this wait in your Inbox.</span></div>
         </div>
         <div class="field"><span class="label">Before sending anything to Radarr or Sonarr</span>
-          <label class="check"><input type="checkbox" name="releasedOnly" value="1" checked={s.guardrails.releasedOnly} /> Only send titles that are already released</label>
-          <span class="hint">Titles they have or exclude are always skipped.</span>
+          <label class="check"><input type="checkbox" name="releasedOnly" value="1" checked={s.guardrails.releasedOnly} /> Only suggest titles that are already released</label>
+          <span class="hint">For sends that runs suggest. Titles you pick under Missing titles are sent either way. Titles they have or exclude are always skipped.</span>
         </div>
       </section>
       <div class="save-row"><button class="btn primary" type="submit">Save</button></div>

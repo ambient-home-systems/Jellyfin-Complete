@@ -129,7 +129,7 @@ Each entry is a short ADR: context, options, recommendation, consequences.
   - **Dry run** is on at first boot and forces Review everywhere. Approving still applies.
   - **Guardrails:**
     - cap of **10** Radarr+Sonarr adds per run
-    - released only (Radarr `status==='released'` or a digital/physical release date in the past; Sonarr `status!=='upcoming'` and `firstAired ≤ now`)
+    - released only (Radarr `status==='released'` or a digital/physical release date in the past; Sonarr `status!=='upcoming'` and `firstAired ≤ now`). Since 0.23.0 this applies to adds a run proposes; a title chosen by hand on the Missing page or with `send_missing_titles` (`payload.manual`) may be unreleased, and Radarr's minimum availability holds the download.
     - already-present and exclusion-list checks, always on and not optional
     - overflow goes to Review
 - **Consequences.**
