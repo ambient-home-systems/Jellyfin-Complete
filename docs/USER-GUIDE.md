@@ -29,6 +29,8 @@ Change the times in Settings → Schedule, or press **Run now** on Home.
 
 **Getting started** walks a new install through six steps, one at a time: libraries, timezone, a TMDb key, which collections, collections Jellyfin already has, and your first changes. The first run starts as soon as you've chosen your collections, so its results are waiting by the last step.
 
+**Jump box.** On any page, press **Ctrl K** (**⌘K** on a Mac) or **/**, or choose **Jump to…** in the side menu. Type part of a page's or collection's name and press Enter. Arrow keys move through the results; Esc closes it.
+
 ## Approvals
 
 Each kind of change has an approval setting: **Never**, **Ask me** (it waits in your Inbox) or **Automatic**. Set them in Settings → Approvals. A single collection can be the exception, under its Advanced tab.

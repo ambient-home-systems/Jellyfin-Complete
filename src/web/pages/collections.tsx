@@ -1,7 +1,7 @@
 /** @jsxImportSource hono/jsx */
 import { posterKey } from '../../db/schema.js';
 import type { Child, FC } from 'hono/jsx';
-import { Icon, Dot, Seg, Csrf, fmtDate, fmtTime, fmtAgo, plural } from '../ui.js';
+import { Icon, Dot, Seg, Csrf, PosterThumb, fmtDate, fmtTime, fmtAgo, plural } from '../ui.js';
 import type { collectionsModel } from '../model.js';
 import type { LoadedDefinition } from '../../domain/definitions.js';
 import type { Provenance } from '../../db/schema.js';
@@ -45,6 +45,7 @@ export const CollectionRow: FC<{ r: Row; tz: string; csrf: string; note?: RowNot
             title={on ? (live ? 'Turn off. It’s removed from Jellyfin on the next run.' : 'Turn off') : 'Turn on. The next run reads its lists.'}><span class="knob"></span></button>
         </form>
       </td>
+      <td class="pst"><PosterThumb def={r.def} /></td>
       <td class="coll">
         <a href={`/collections/${r.def.id}`}>{r.def.name}</a>
         {r.pending && r.status.label !== 'Needs your approval' ? <> <a class="chip y" href={`/review?def=${r.def.id}`}>{r.pending} to approve</a></> : null}
@@ -58,7 +59,7 @@ export const CollectionRow: FC<{ r: Row; tz: string; csrf: string; note?: RowNot
       </td>
       <td class="hide-sm num nowrap">{datesLabel(r.def.window)}</td>
       <td><StatusChip r={r} /></td>
-      <td class="r num">{r.items ?? '—'}</td>
+      <td class="r num hide-sm">{r.items ?? '—'}</td>
       <td class="hide-md num">{r.next ? `${DATE_CHANGE[r.next.kind]} ${fmtDate(r.next.at, tz)}` : '—'}</td>
     </tr>
   );
@@ -66,8 +67,8 @@ export const CollectionRow: FC<{ r: Row; tz: string; csrf: string; note?: RowNot
 
 const CollectionsTable: FC<{ rows: Row[]; tz: string; csrf: string }> = ({ rows, tz, csrf }) => (
   <div class="table-wrap">
-    <table class="tt">
-      <thead><tr><th scope="col" class="sw">On</th><th scope="col">Collection</th><th scope="col" class="hide-sm">Dates</th><th scope="col">Status</th><th scope="col" class="r">Titles</th><th scope="col" class="hide-md">Next change</th></tr></thead>
+    <table class="tt mid">
+      <thead><tr><th scope="col" class="sw">On</th><th scope="col" colspan={2}>Collection</th><th scope="col" class="hide-sm">Dates</th><th scope="col">Status</th><th scope="col" class="r hide-sm">Titles</th><th scope="col" class="hide-md">Next change</th></tr></thead>
       <tbody>
         {rows.map((r) => <CollectionRow r={r} tz={tz} csrf={csrf} />)}
       </tbody>
@@ -437,7 +438,8 @@ export const Preview: FC<{ defId: number; items: PreviewItem[]; excluded: { jfId
     <div class="titles">
       {items.map((it) => (
         <div class="item">
-          <span class="poster type" aria-hidden="true">{it.name}</span>
+          {/* The title's poster from Jellyfin, over its name: if Jellyfin has none, the name stays (app.js drops the image). */}
+          <span class="poster type" aria-hidden="true">{it.name}<img src={`/health/img/jf/${encodeURIComponent(it.jfId)}`} alt="" loading="lazy" decoding="async" /></span>
           <div>
             <div class="t">{it.name}{it.year ? <span class="y num">{it.year}</span> : null}</div>
             <div class="why">

@@ -3,6 +3,7 @@
 import type { Child, FC } from 'hono/jsx';
 import { raw } from 'hono/html';
 import { APP_VERSION } from '../config.js';
+import { posterKey, type Poster } from '../db/schema.js';
 
 const ICONS: Record<string, string> = {
   dashboard: '<rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/>',
@@ -27,6 +28,7 @@ const ICONS: Record<string, string> = {
   health: '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27"/>',
   missing: '<path d="M10.1 2.182a10 10 0 0 1 3.8 0"/><path d="M13.9 21.818a10 10 0 0 1-3.8 0"/><path d="M17.609 3.721a10 10 0 0 1 2.69 2.7"/><path d="M2.182 13.9a10 10 0 0 1 0-3.8"/><path d="M20.279 17.609a10 10 0 0 1-2.7 2.69"/><path d="M21.818 10.1a10 10 0 0 1 0 3.8"/><path d="M3.721 6.391a10 10 0 0 1 2.7-2.69"/><path d="M6.391 20.279a10 10 0 0 1-2.69-2.7"/>',
   tv: '<rect width="20" height="15" x="2" y="7" rx="2"/><polyline points="17 2 12 7 7 2"/>',
+  search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
   link: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
 };
 
@@ -36,6 +38,18 @@ export const sprite = () => raw(SPRITE);
 export const Icon: FC<{ name: string }> = ({ name }) => (
   <svg class="i" aria-hidden="true"><use href={`#i-${name}`} /></svg>
 );
+
+/**
+ * A collection's poster, small, for a row (ADR-048). Decorative: the collection's name is always beside it. A
+ * collection with no poster keeps an empty frame, so rows line up.
+ */
+export const PosterThumb: FC<{ def: { id: number; poster: Poster }; size?: 'sm' | 'lg' }> = ({ def, size }) => {
+  const cls = `thumb${size ? ` ${size}` : ''}`;
+  const [w, h, px] = size === 'lg' ? [64, 96, 192] : size === 'sm' ? [20, 30, 96] : [28, 42, 96];
+  return def.poster.kind === 'none'
+    ? <span class={`${cls} none`} aria-hidden="true"></span>
+    : <img class={cls} src={`/collections/${def.id}/poster?w=${px}&v=${encodeURIComponent(posterKey(def.poster) ?? '')}`} alt="" width={w} height={h} loading="lazy" decoding="async" />;
+};
 
 export const Dot: FC<{ state: 'ok' | 'warn' | 'err' | 'live'; label: string }> = ({ state, label }) => (
   <span class={`dot ${state}`} role="img" aria-label={label}></span>
@@ -103,6 +117,10 @@ export const Layout: FC<LayoutProps> = (p) => {
         <div class="app">
           <aside class="rail" aria-label="Main navigation">
             <div class="brand"><Logo /><span>Maverick<small>Jellyfin Complete</small></span></div>
+            {/* Opens the jump box (app.js). Without scripting it stays hidden: the navigation below does the same job. */}
+            <button type="button" class="jump-open js-only" hidden data-palette-open aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K">
+              <Icon name="search" /><span class="lbl">Jump to…</span><kbd>Ctrl K</kbd>
+            </button>
             <nav>
               {nav.map(([key, href, icon, label, phoneHide]) => (
                 <a href={href} aria-current={p.nav === key ? 'page' : undefined} class={phoneHide ? 'phone-hide' : undefined}>
@@ -142,6 +160,15 @@ export const Layout: FC<LayoutProps> = (p) => {
             {p.children}
           </main>
         </div>
+        {/* The jump box: any page or collection, by name (ADR-048). Filled the first time it's opened. */}
+        <dialog id="palette" class="palette" aria-label="Jump to a page or collection">
+          <form method="dialog">
+            <label class="sr" for="palette-q">Jump to</label>
+            <div class="palette-q"><Icon name="search" /><input id="palette-q" type="text" autocomplete="off" spellcheck={false} placeholder="Jump to a page or collection" role="combobox" aria-expanded="true" aria-controls="palette-list" aria-autocomplete="list" /><kbd>Esc</kbd></div>
+            <ul id="palette-list" role="listbox" aria-label="Results"></ul>
+            <p class="palette-empty" hidden>Nothing by that name.</p>
+          </form>
+        </dialog>
       </body>
     </html>
   );

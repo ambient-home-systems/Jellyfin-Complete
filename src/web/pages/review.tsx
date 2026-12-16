@@ -1,7 +1,7 @@
 /** @jsxImportSource hono/jsx */
 // Inbox → Collection changes: what each run would change, grouped by collection, waiting for a decision.
 import type { FC } from 'hono/jsx';
-import { Icon, Csrf, InboxTabs, fmtDate, fmtTime, plural, type InboxCounts } from '../ui.js';
+import { Icon, Csrf, InboxTabs, PosterThumb, fmtDate, fmtTime, plural, type InboxCounts } from '../ui.js';
 import type { reviewModel } from '../model.js';
 import { CHANGE_LABEL, CHANGE_VERB, TAKES_AWAY } from '../terms.js';
 
@@ -19,6 +19,10 @@ export const TYPE_LABEL: Record<string, string> = {
   'sonarr.add_series': 'Add to Sonarr',
   'radarr.monitor_collection': 'Monitor in Radarr',
 };
+
+/** A reason is kept as the run wrote it, with days as 2026-12-26. On the page a day reads "Sat 26 Dec", like everywhere else. */
+const plainDates = (reason: string | null | undefined) => (reason ?? '').replace(/\b(\d{4})-(\d{2})-(\d{2})\b/g, (_, y, mo, d) =>
+  new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short' }).format(new Date(Date.UTC(Number(y), Number(mo) - 1, Number(d)))));
 
 export type ReviewState = { dryRun: boolean; running: boolean; hasRun: boolean; nextRun: string | null; leadDays: number; filter: { id: number; name: string } | null };
 
@@ -71,6 +75,7 @@ export const Review: FC<{ m: M; csrf: string; tz: string; inbox: InboxCounts; st
             {pending ? (
               <div class="bulk" role="region" aria-label="Ticked changes">
                 <label class="check js-only" hidden><input type="checkbox" data-check-all="ids" /> <b>Select all</b></label>
+                <span class="bulk-n num js-only" hidden aria-live="polite"></span>
                 <b class="no-js">Ticked:</b>
                 <button class="btn sm primary" type="submit" name="verdict" value="approve"><Icon name="check" /> Approve</button>
                 <label class="sr" for="snz">Snooze for</label>
@@ -92,7 +97,7 @@ export const Review: FC<{ m: M; csrf: string; tz: string; inbox: InboxCounts; st
                         <tr class="grp"><th colspan={cols} scope="rowgroup">
                           <span class="grp-head">
                             {pending && open.length ? <input type="checkbox" class="js-only" hidden data-check-group={String(gid)} aria-label={`Select every change for ${g.def?.name ?? 'other changes'}`} /> : null}
-                            {g.def ? <a href={`/collections/${g.def.id}`}>{g.def.name}</a> : 'Other'}
+                            {g.def ? <><PosterThumb def={g.def} size="sm" /><a href={`/collections/${g.def.id}`}>{g.def.name}</a></> : 'Other'}
                             <span class="sub num">{plural(all.length, 'change')}</span>
                             {pending && g.def && open.length > 1 ? <button class="btn sm" type="submit" name="group" value={`approve:${g.def.id}`}><Icon name="check" /> Approve all {open.length}</button> : null}
                           </span>
@@ -111,9 +116,9 @@ export const Review: FC<{ m: M; csrf: string; tz: string; inbox: InboxCounts; st
                                     {approvedWaiting || (a.applyAt && a.applyAt > Date.now())
                                       ? <span class="faint">{approvedWaiting ? `Approved · happens ${fmtDate(a.applyAt, tz)} ${fmtTime(a.applyAt, tz)}` : `Happens ${fmtDate(a.applyAt, tz)}`}</span>
                                       // The Why column says it on a wide screen; on a phone that column is dropped, so it's said here.
-                                      : <span class="faint show-sm-inline">{a.reason}</span>}</td>
+                                      : <span class="faint show-sm-inline">{plainDates(a.reason)}</span>}</td>
                                   <td><span class={TAKES_AWAY.has(type) ? 'act-rem' : 'act-add'}><Icon name={TAKES_AWAY.has(type) ? 'minus' : 'plus'} />{CHANGE_VERB[type] ?? 'Update'}</span>{suggested ? <> <span class="chip">suggested</span></> : null}</td>
-                                  <td class="hide-sm">{a.item?.provenance?.sources.length ? a.item.provenance.sources.map((s) => <span class="chip" title={`Number ${s.rank} on that source. Matched by ${a.item!.provenance!.match}.`}>{s.label}</span>) : <span class="faint">{a.reason}</span>}</td>
+                                  <td class="hide-sm">{a.item?.provenance?.sources.length ? a.item.provenance.sources.map((s) => <span class="chip" title={`Number ${s.rank} on that source. Matched by ${a.item!.provenance!.match}.`}>{s.label}</span>) : <span class="faint">{plainDates(a.reason)}</span>}</td>
                                   <td><div class="act">
                                     {pending && !approvedWaiting ? (
                                       <>
