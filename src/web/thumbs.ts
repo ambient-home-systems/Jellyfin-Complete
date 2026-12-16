@@ -1,4 +1,4 @@
-// Small copies of posters for lists (ADR-048). A list of thirty collections must not fetch thirty 1000 × 1500 posters,
+// Small copies of posters for lists (ADR-051). A list of thirty collections must not fetch thirty 1000 × 1500 posters,
 // so each is resized once to the width asked for and kept in memory. The keys include what the poster is (its address,
 // file or revision), so a changed poster is a new entry and the old one ages out.
 import { loadSharp } from '../overlays/render.js';

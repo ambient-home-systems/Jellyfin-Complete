@@ -247,6 +247,10 @@ describe('marking several findings fine', () => {
     expect(page).toContain('Mark selected fine');
     expect(page).toMatch(/<option value="s-long">Long Show \(3\)<\/option>/);
     expect(page).toContain('form="bulk" name="sel" value="e-long-4|runtime"');
+    // Grouped by what's wrong, most serious first (ADR-052): the wrong-film title tag above the lengths, above missing posters.
+    const heads = [...page.matchAll(/<tr class="grp"><th[^>]*><span class="grp-head">([^<]+)</g)].map((x) => x[1]);
+    expect(heads.slice(0, 2)).toEqual(['Title tag', 'Length']);
+    expect(heads.indexOf('No poster')).toBe(heads.length - 1);
     const post = (body: Record<string, string | string[]>) => {
       const b = new URLSearchParams({ _csrf: csrf });
       for (const [k, v] of Object.entries(body)) for (const x of ([] as string[]).concat(v)) b.append(k, x);

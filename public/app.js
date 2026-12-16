@@ -90,7 +90,7 @@
     syncChecks();
   });
 
-  // The jump box (ADR-048): Ctrl+K, ⌘K or "/" opens it; type part of a page's or collection's name; Enter goes there.
+  // The jump box (ADR-051): Ctrl+K, ⌘K or "/" opens it; type part of a page's or collection's name; Enter goes there.
   var palette = document.getElementById('palette');
   var entries = null, shown = [], at = 0;
   function mac() { return /Mac|iPhone|iPad/.test(navigator.platform || ''); }

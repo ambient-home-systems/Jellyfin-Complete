@@ -118,6 +118,7 @@ describe('sending missing films to Radarr (ADR-007)', () => {
     const cookie = login.headers.get('set-cookie')!.split(';')[0]!;
     const html = await (await web.request(`/missing?tab=movies&def=${defId}`, { headers: { cookie } })).text();
     expect(html).toContain('5 missing from Halloween Films');
+    expect(html).toContain('class="missing-layout"'); // Radarr is connected, so the send panel sits beside the list
     expect(html).toMatch(/Monitored, no file/);
     expect(html).toMatch(/Excluded/);
     expect(html).toContain('HD-1080p');

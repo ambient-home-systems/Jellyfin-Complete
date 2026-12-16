@@ -353,7 +353,7 @@ describe('web', () => {
 
 export type { AppContext };
 
-describe('posters in lists, the sign-in board and the jump box (ADR-048)', () => {
+describe('posters in lists, the sign-in board and the jump box (ADR-051)', () => {
   const world = async () => {
     const t = setup();
     await t.web.request('/setup', form({ url: FAKE_URL, apiKey: t.fake.apiKey, setupCode: t.app.setupCode ?? '' }));
