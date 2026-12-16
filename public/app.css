@@ -532,7 +532,7 @@ td .inline-form { display: inline-block; margin-left: var(--s2); }
 .fam-tools { display: flex; justify-content: flex-end; margin-bottom: var(--s2); }
 
 /* One-click on/off per collection. Off: an outlined track, knob left. On: solid ink, paper knob right, so the state reads
-   by position and fill, and a page of switches doesn't spend the yellow that means "next" (ADR-048). */
+   by position and fill, and a page of switches doesn't spend the yellow that means "next" (ADR-051). */
 .tt td.sw, .tt th.sw { width: 60px; padding-right: 0; }
 .tt td.sw { padding-top: 5px; padding-bottom: 5px; }
 .tt td.sw .inline-form { margin-left: 0; }
@@ -791,7 +791,7 @@ input, textarea { caret-color: var(--ink); }
 details.rest { margin: var(--s2) 0 var(--s4); }
 .notice.ok .dot { margin-top: 5px; }
 
-/* ───────── Craft pass (ADR-048) ───────── */
+/* ───────── Craft pass (ADR-051) ───────── */
 /* A change of state eases in rather than snapping, and never takes longer than a glance. */
 .btn, .rail nav a, .jump-open, input, select, textarea, .seg label, .subtabs a, .tabs a, .chip, .choice label, .subnav a, .year .w, .tt tbody td, details.family > summary {
   transition: background-color .12s ease-out, border-color .12s ease-out, color .12s ease-out, box-shadow .12s ease-out;
@@ -918,4 +918,29 @@ details.family[open] > summary { border-top: 2px solid var(--ink); }
 @media (max-width: 900px) {
   .auth { grid-template-columns: minmax(0, 1fr); }
   .auth-board { display: none; }
+}
+
+/* ───────── Second craft pass (ADR-052) ───────── */
+/* Library health: findings grouped by what's wrong, most serious first. The group head carries the kind once. */
+.tt tr.grp th .grp-head .muted { margin-left: 0; }
+/* Missing titles: with no send panel beside it, the list takes the page. */
+.missing-layout.solo { grid-template-columns: minmax(0, 1fr); }
+/* Database IDs are reference, not reading: one size down, in the faintest ink that still passes contrast. */
+.ids { font-size: var(--fs-xs, 12px); color: var(--ink-2); letter-spacing: 0.01em; }
+/* Pages of a long list: two real buttons and where you are. */
+.pager { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3); padding-top: var(--s4); font-size: var(--fs-sm); }
+.pager a.btn { text-decoration: none; }
+.pager-at { color: var(--ink-2); }
+.pager .faint { margin-left: auto; }
+/* A button with a word of explanation after it. */
+.inline-form.with-note { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3); }
+.plain-list li > .dot { margin-right: 4px; }
+@media (max-width: 640px) {
+  /* The Inbox's bulk bar on a phone: select-all and the count on their own line, the three verdicts in one row under it. */
+  .bulk .check { flex: 1 1 100%; margin-right: 0; }
+  .bulk .bulk-n { order: -1; flex-basis: 100%; }
+  .bulk .bulk-n[hidden] { display: none; }
+  .bulk select { flex: 1 1 100%; order: 1; max-width: none; }
+  .bulk .isolate { margin-left: auto; padding-left: 0; border-left: 0; }
+  .pager .faint { margin-left: 0; flex-basis: 100%; }
 }

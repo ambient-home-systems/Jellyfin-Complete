@@ -5,7 +5,7 @@ import { PRESETS } from '../../presets/index.js';
 import { datesLabel } from '../terms.js';
 
 /**
- * The posters shown beside the sign-in and setup forms (ADR-048): the app's own, the same for every install. Their
+ * The posters shown beside the sign-in and setup forms (ADR-051): the app's own, the same for every install. Their
  * names and dates come from the ready-made collections themselves, so the board never says something the app doesn't do.
  */
 export const AUTH_ART = ['seasonal-christmas', 'seasonal-halloween', 'seasonal-valentine', 'chart-top-movies', 'seasonal-thanksgiving', 'basic-released-movies'];

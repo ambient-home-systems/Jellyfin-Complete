@@ -2,9 +2,19 @@
 
 Versions follow [semantic versioning](https://semver.org). The release workflow publishes the section matching a tag as that release's notes. 0.5.0 is the first published release.
 
+## 0.24.1 — 16 Dec 2026
+
+A second pass over how the app looks (ADR-052). Nothing about what it does to Jellyfin has changed.
+
+- **Library health lists the serious findings first.** Findings are grouped by what's wrong: a file that may be a different film comes first, missing posters last. Each group says how many it holds and why it matters.
+- **Missing titles uses the whole page** when Radarr or Sonarr isn't connected. Its pages have *Previous* and *Next* buttons, and the database IDs are quieter.
+- **Inbox on a phone:** *Approve*, *Snooze* and *Dismiss* sit on one line.
+- **Settings → Extras:** small spacing fixes.
+- **Docs:** the decision record for 0.24.0 is ADR-051, not a second ADR-048.
+
 ## 0.24.0 — 16 Dec 2026
 
-A pass over how the app looks and feels (ADR-048). Nothing about what it does to Jellyfin has changed.
+A pass over how the app looks and feels (ADR-051). Nothing about what it does to Jellyfin has changed.
 
 - **Posters where the collections are.** The app has made its own posters since 0.19.0, but only a collection's own page showed one.
   - **Collections:** every row shows its poster. A collection that's off shows it faded.

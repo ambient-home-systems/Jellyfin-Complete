@@ -40,7 +40,7 @@ export const Icon: FC<{ name: string }> = ({ name }) => (
 );
 
 /**
- * A collection's poster, small, for a row (ADR-048). Decorative: the collection's name is always beside it. A
+ * A collection's poster, small, for a row (ADR-051). Decorative: the collection's name is always beside it. A
  * collection with no poster keeps an empty frame, so rows line up.
  */
 export const PosterThumb: FC<{ def: { id: number; poster: Poster }; size?: 'sm' | 'lg' }> = ({ def, size }) => {
@@ -160,7 +160,7 @@ export const Layout: FC<LayoutProps> = (p) => {
             {p.children}
           </main>
         </div>
-        {/* The jump box: any page or collection, by name (ADR-048). Filled the first time it's opened. */}
+        {/* The jump box: any page or collection, by name (ADR-051). Filled the first time it's opened. */}
         <dialog id="palette" class="palette" aria-label="Jump to a page or collection">
           <form method="dialog">
             <label class="sr" for="palette-q">Jump to</label>

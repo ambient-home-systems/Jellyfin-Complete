@@ -247,16 +247,29 @@ const DismissForm: FC<{ r: HealthRow; csrf: string }> = ({ r, csrf }) => (
   </form>
 );
 
+/** What needs review, in the order it matters: a file that may be the wrong film first, a blank poster last (ADR-052). */
+const SERIOUS: HealthKind[] = ['title', 'runtime', 'audio', 'other_title', 'video_poster', 'language', 'no_poster'];
+const WHY: Record<HealthKind, string> = {
+  title: 'The file may be a different film.', runtime: 'The file may be cut short, or a different cut.', audio: 'No sound in the library’s language.',
+  other_title: 'The poster belongs to something else.', video_poster: 'A still from the video, not a poster.', language: 'The poster is in another language.',
+  no_poster: 'Jellyfin shows a blank tile.',
+};
+const byKind = (rows: HealthRow[]): [HealthKind, HealthRow[]][] =>
+  SERIOUS.map((k): [HealthKind, HealthRow[]] => [k, rows.filter((r) => r.kind === k)]).filter(([, g]) => g.length);
+
 const FindingsTable: FC<{ rows: HealthRow[]; tz: string; csrf: string }> = ({ rows, tz, csrf }) => (
   <table class="tt" aria-labelledby="needs-h">
     <thead><tr><th scope="col" class="cb"><span class="sr-only">Select</span></th><th scope="col">Title</th><th scope="col">What doesn’t match</th><th scope="col" class="hide-sm">Artwork</th><th scope="col" class="hide-md">File</th><th scope="col" class="hide-sm">Found</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
     <tbody>
-      {rows.map((r) => (
+      {byKind(rows).map(([kind, group]) => (
+        <>
+          <tr class="grp"><th colspan={7} scope="rowgroup"><span class="grp-head">{KIND[kind]}<span class="sub num">{group.length}</span><span class="muted">{WHY[kind]}</span></span></th></tr>
+          {group.map((r) => (
         <tr>
           <td class="cb"><input type="checkbox" form="bulk" name="sel" value={`${r.jfId}|${r.kind}`} aria-label={`Select ${r.title}: ${KIND[r.kind]}`} /></td>
           <td><b>{r.title}</b><br /><span class="faint">{[r.library, r.rating].filter(Boolean).join(' · ')}</span></td>
           <td>
-            <span class="chip">{KIND[r.kind]}</span>{r.kind === 'no_poster' ? null : <> {r.detail}</>}
+            {r.kind === 'no_poster' ? <span class="faint">—</span> : r.detail}
             {r.frame ? (
               // Hidden until asked for: a mislabelled file can hold anything. The picture only loads when opened.
               <>
@@ -268,7 +281,7 @@ const FindingsTable: FC<{ rows: HealthRow[]; tz: string; csrf: string }> = ({ ro
           </td>
           <td class="hide-sm">{ARTWORK.has(r.kind) ? <Artwork r={r} /> : null}</td>
           <td class="hide-md"><code class="path">{r.path ?? '—'}</code></td>
-          <td class="num hide-sm">{fmtDate(r.firstSeen, tz, { day: 'numeric', month: 'short' })}</td>
+          <td class="num nowrap hide-sm">{fmtDate(r.firstSeen, tz, { day: 'numeric', month: 'short' })}</td>
           <td>
             <div class="row-actions">
               {r.proposal ? <button class="btn sm primary" type="submit" form="bulk" formaction="/health/artwork/reset" name="one" value={r.jfId} title="Replace the poster with TMDb’s, by this title’s confirmed TMDb ID. The old one is kept, to undo.">Reset from TMDb</button> : null}
@@ -277,6 +290,8 @@ const FindingsTable: FC<{ rows: HealthRow[]; tz: string; csrf: string }> = ({ ro
             </div>
           </td>
         </tr>
+          ))}
+        </>
       ))}
     </tbody>
   </table>

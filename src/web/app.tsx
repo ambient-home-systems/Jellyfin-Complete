@@ -97,7 +97,7 @@ export function createWeb(app: AppContext, opts: { scheduler?: boolean } = {}): 
   const root = relative(process.cwd(), join(APP_ROOT, 'public')) || '.';
   web.use('/static/*', serveStatic({ root, rewriteRequestPath: (p) => p.replace(/^\/static/, '') }));
 
-  // The app's own poster art on the sign-in and setup pages (ADR-048). It's the same for every install and says
+  // The app's own poster art on the sign-in and setup pages (ADR-051). It's the same for every install and says
   // nothing about this one, so it needs no session.
   web.get('/art/:key', async (c) => {
     const key = c.req.param('key');
@@ -228,7 +228,7 @@ export function createWeb(app: AppContext, opts: { scheduler?: boolean } = {}): 
   /** A path inside the app to go back to, from a form's "next" field; anything else is ignored. */
   const localPath = (v: unknown, fallback: string) => { const p = String(v ?? ''); return /^\/(?!\/)[\w\-/?=&#.]*$/.test(p) ? p : fallback; };
 
-  // What the jump box can open (ADR-048): every page, then every collection by name. Asked for once, when it's first opened.
+  // What the jump box can open (ADR-051): every page, then every collection by name. Asked for once, when it's first opened.
   web.get('/palette.json', (c) => {
     const pages: [string, string, string][] = [
       ['Home', '/', 'Page'], ['Inbox', '/review', 'Page'], ['Collections', '/collections', 'Page'], ['New collection', '/collections/new', 'Page'],
@@ -504,7 +504,7 @@ export function createWeb(app: AppContext, opts: { scheduler?: boolean } = {}): 
     const def = loadDefinition(app.db, Number(c.req.param('id')));
     if (!def) return c.notFound();
     const load = () => readPoster(def.poster, { fetch: app.fetch, postersDir: postersDir(app.config.configDir) });
-    // ?w= asks for a small copy, for lists (ADR-048). Without it, the poster as Jellyfin gets it.
+    // ?w= asks for a small copy, for lists (ADR-051). Without it, the poster as Jellyfin gets it.
     const w = Number(c.req.query('w'));
     try {
       const img = isThumbWidth(w) ? await thumb(posterKey(def.poster) ?? '', w, load) : await load();

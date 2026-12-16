@@ -43,10 +43,10 @@ export const HomeRowsPanel: FC<{ st: HomeStatus; s: Settings; csrf: string }> = 
         ) : null}
       </>
     ) : <p class="muted">No collection asks for a row yet.</p>}
-    <form method="post" action="/settings/home/sync" class="inline-form" style="margin-top:var(--s3)">
+    <form method="post" action="/settings/home/sync" class="inline-form with-note" style="margin-top:var(--s3)">
       <Csrf token={csrf} />
       <button class="btn" type="submit" disabled={Boolean(st.problem)}>Update rows in Jellyfin now</button>
-      <span class="hint"> Runs do this too.</span>
+      <span class="hint">Runs do this too.</span>
     </form>
   </>
 );

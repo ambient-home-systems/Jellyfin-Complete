@@ -165,7 +165,7 @@ export const Missing: FC<{ m: MissingPageModel; csrf: string; inbox: InboxCounts
               </section>
             ) : null}
 
-            <form method="post" action="/missing/send" class="missing-layout">
+            <form method="post" action="/missing/send" class={`missing-layout${m.connected && m.choices ? '' : ' solo'}`}>
               <Csrf token={csrf} />
               <input type="hidden" name="def" value={String(m.defId)} /><input type="hidden" name="tab" value={m.tab} />
               <section aria-labelledby="miss-h">
@@ -179,7 +179,7 @@ export const Missing: FC<{ m: MissingPageModel; csrf: string; inbox: InboxCounts
                         <tr class={sendable(r) ? '' : 'faint'}>
                           <td><input type="checkbox" name="ids" value={r.id} disabled={!sendable(r) || !m.connected} aria-label={`Select ${r.title ?? r.id}`} /></td>
                           {m.posters ? <td class="thumb-cell"><span class="miss-thumb">{posterSrc(r, m.tab) ? <img src={posterSrc(r, m.tab)!} alt="" loading="lazy" width="46" height="69" /> : null}</span></td> : null}
-                          <td><b>{r.title ?? r.imdb ?? r.tmdb ?? r.tvdb}</b>{r.year ? <span class="y num"> {r.year}</span> : null}<br /><span class="faint">{r.keys.map(idLabel).join(' · ')}</span></td>
+                          <td><b>{r.title ?? r.imdb ?? r.tmdb ?? r.tvdb}</b>{r.year ? <span class="y num"> {r.year}</span> : null}<br /><span class="ids num">{r.keys.map(idLabel).join(' · ')}</span></td>
                           <td class="hide-sm">{r.sources.map((s) => <span class="chip">{s.label} #{s.rank}</span>)}</td>
                           <td class="nowrap">{m.connected ? <span class={`chip ${STATUS[r.status].cls}`}>{STATUS[r.status].text(app)}</span> : <span class="faint">—</span>}</td>
                         </tr>
@@ -188,7 +188,12 @@ export const Missing: FC<{ m: MissingPageModel; csrf: string; inbox: InboxCounts
                   </table>
                 </div>
                 {m.pages > 1 ? (
-                  <p class="listfoot">Page {m.page} of {m.pages} · best-ranked first{m.page > 1 ? <> · <a href={href({ page: m.page - 1 })}>previous</a></> : null}{m.page < m.pages ? <> · <a href={href({ page: m.page + 1 })}>next</a></> : null}</p>
+                  <nav class="pager" aria-label="Pages">
+                    {m.page > 1 ? <a class="btn sm" href={href({ page: m.page - 1 })} rel="prev">← Previous</a> : <span class="btn sm" aria-disabled="true">← Previous</span>}
+                    <span class="pager-at num">Page {m.page} of {m.pages}</span>
+                    {m.page < m.pages ? <a class="btn sm" href={href({ page: m.page + 1 })} rel="next">Next →</a> : <span class="btn sm" aria-disabled="true">Next →</span>}
+                    <span class="faint">best-ranked first</span>
+                  </nav>
                 ) : null}
               </section>
               {m.connected && m.choices ? (

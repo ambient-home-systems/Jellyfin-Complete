@@ -303,6 +303,8 @@ The schedule set in a timetable's column rhythm: Date, Change, Collection, Libra
 - Change glyphs: a solid 8px square for "opens", a hollow 5px square for "closes".
 - The next departure's rows are posted solid yellow; selected rows are yellow too.
 - The Review queue reuses the same table with group heads per collection and action, and a sticky yellow bulk bar for selections.
+- Library health reuses it with one group head per kind of finding, most serious first: the kind, its count, and one line on why it matters.
+- A list longer than a page ends in a pager: small *Previous* and *Next* buttons either side of "Page 1 of 13". The one that leads nowhere is shown disabled, not removed.
 
 ### Year Strip (signature)
 Twelve equal month columns on hairline gridlines under a 1px ink baseline, with windows packed into three 24px lanes.

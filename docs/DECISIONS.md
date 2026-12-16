@@ -918,7 +918,7 @@ Each entry is a short ADR: context, options, recommendation, consequences.
 ---
 
 
-### ADR-048 Show the posters, a jump box, and a craft pass: Decided (16 Dec)
+### ADR-051 Show the posters, a jump box, and a craft pass: Decided (16 Dec)
 - **Context.** You asked for the app to be something people want to use. A look at every page on the sample library found the Timetable direction (DESIGN.md) sound and the pages correct, and three things missing.
   - **The product's own art was hidden.** ADR-045 gave every ready-made collection a poster, and only that collection's page showed it. Collections was nineteen rows of text.
   - **No fast way around.** With every family on there are over 130 collections, reached by scrolling.
@@ -935,6 +935,21 @@ Each entry is a short ADR: context, options, recommendation, consequences.
   - A collection's Titles page asks Jellyfin (through the app) for up to one poster per title shown, cached by the browser for a day.
   - The jump box is the app's one overlay. It's ruled in ink on a dimmed page, with no shadow, so The Ruled Not Raised Rule holds.
   - DESIGN.md describes the switch, the poster thumbnails, the jump box, the sign-in board and the motion.
+
+### ADR-052 A second look: Library health by seriousness, and Missing titles at full width: Decided (16 Dec)
+- **Context.** You asked for the same review again, after 0.24.0. Most pages held up. Four things didn't.
+  - **Library health buried what matters.** Findings were listed by title, so on the sample library one file that may be the wrong film sat among seventeen missing posters. Each row repeated its kind in a chip.
+  - **Missing titles wasted half the page** when Radarr or Sonarr wasn't connected: the layout kept a column for a send panel that wasn't there. Database IDs read as loudly as the status, and the way to the next page was two words in a sentence.
+  - **The Inbox's bulk bar on a phone** wrapped unevenly, with *Dismiss* alone on a line.
+  - **Settings → Extras:** *Update rows in Jellyfin now* touched the note after it.
+- **Decision.**
+  - **Library health groups findings by kind**, most serious first: title tag, length, audio, artwork from another title, poster from the video, poster language, no poster. Each group head says the kind, how many, and in one line why it matters. The per-row chip is gone. Order within a group is unchanged.
+  - **Missing titles** takes the full width when there's no send panel (`.missing-layout.solo`). IDs are one size smaller. Pages get *Previous* and *Next* buttons and "Page 1 of 13" (`.pager`).
+  - **Phone bulk bar:** *Select all* on its own line, the three verdicts on one line, the snooze length under them.
+  - **Numbering.** 0.24.0's record was written as a second ADR-048. It is ADR-051, here and in the code comments and changelog that cite it.
+- **Consequences.**
+  - No route, setting or stored data changes. Bulk selection on Library health still posts `sel` values of `id|kind`.
+  - A finding's kind is said once per group, so a screen reader hears it in the group head and in each checkbox's label.
 
 ## Open questions
 
