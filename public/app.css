@@ -494,10 +494,6 @@ details.frame img { display: block; margin-top: 4px; width: 240px; height: auto;
 .flash.ok { font-weight: 550; }
 .flash.err { color: var(--red); }
 .flash.ok { color: var(--ink); }
-.auth { min-height: 100vh; display: grid; place-items: center; padding: var(--s5) max(16px, env(safe-area-inset-left, 0px)); }
-.auth form { width: min(380px, 100%); display: grid; gap: var(--s4); border-top: 2px solid var(--ink); padding-top: var(--s4); }
-.auth h1 { font-size: var(--fs-xl); font-variation-settings: "wdth" 90; }
-.auth p { color: var(--ink-2); font-size: var(--fs-sm); }
 .progress { display: inline-flex; gap: var(--s2); align-items: center; font-size: var(--fs-sm); color: var(--ink-2); }
 .logbox { max-height: 360px; overflow: auto; font: 12px/1.5 ui-monospace, "SF Mono", Menlo, monospace; background: var(--hover); padding: var(--s3); white-space: pre-wrap; }
 .logbox.copy { max-height: none; overflow-wrap: anywhere; user-select: all; }
@@ -535,8 +531,8 @@ td .inline-form { display: inline-block; margin-left: var(--s2); }
 .fam-switches { display: inline-flex; gap: 4px; }
 .fam-tools { display: flex; justify-content: flex-end; margin-bottom: var(--s2); }
 
-/* One-click on/off per collection. Off: an outlined track, knob left. On: yellow, knob right, ink edge and knob, so the
-   state reads by position and fill as well as colour, and the track clears 3:1 against the paper in both themes. */
+/* One-click on/off per collection. Off: an outlined track, knob left. On: solid ink, paper knob right, so the state reads
+   by position and fill, and a page of switches doesn't spend the yellow that means "next" (ADR-048). */
 .tt td.sw, .tt th.sw { width: 60px; padding-right: 0; }
 .tt td.sw { padding-top: 5px; padding-bottom: 5px; }
 .tt td.sw .inline-form { margin-left: 0; }
@@ -551,8 +547,10 @@ td .inline-form { display: inline-block; margin-left: var(--s2); }
 }
 .switch:hover { border-color: var(--ink); }
 .switch:hover .knob { background: var(--ink-2); }
-.switch[aria-checked="true"] { background: var(--yellow); border-color: var(--ink); }
-.switch[aria-checked="true"] .knob { left: 23px; background: var(--yellow-ink); }
+.switch[aria-checked="true"] { background: var(--ink); border-color: var(--ink); }
+.switch[aria-checked="true"] .knob { left: 23px; background: var(--paper); }
+.switch[aria-checked="true"]:hover { background: var(--ink-2); border-color: var(--ink-2); }
+.switch[aria-checked="true"]:hover .knob { background: var(--paper); }
 .switch:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .htmx-request .switch, .switch.htmx-request { cursor: progress; opacity: .6; }
 @media (prefers-reduced-motion: reduce) { .switch, .switch .knob { transition: none; } }
@@ -597,8 +595,6 @@ fieldset.plain > legend { padding: 0; margin-bottom: var(--s2); font-weight: 600
 /* Logo: the split-flap M (docs/logo). The .brand layout is with the rail, above, so the narrow and phone rules apply. */
 .logo { display: inline-block; flex: none; line-height: 0; }
 .logo .mark { width: 100%; height: 100%; display: block; }
-.auth-brand { display: flex; align-items: center; gap: var(--s3); margin-bottom: var(--s3); }
-.auth-brand h1 { margin: 0; }
 
 /* Settings → Poster overlays: previews */
 .overlay-previews { display: flex; flex-wrap: wrap; gap: var(--s3); margin-top: var(--s3); }
@@ -794,3 +790,132 @@ input, textarea { caret-color: var(--ink); }
 /* Rows kept out of the way until asked for. */
 details.rest { margin: var(--s2) 0 var(--s4); }
 .notice.ok .dot { margin-top: 5px; }
+
+/* ───────── Craft pass (ADR-048) ───────── */
+/* A change of state eases in rather than snapping, and never takes longer than a glance. */
+.btn, .rail nav a, .jump-open, input, select, textarea, .seg label, .subtabs a, .tabs a, .chip, .choice label, .subnav a, .year .w, .tt tbody td, details.family > summary {
+  transition: background-color .12s ease-out, border-color .12s ease-out, color .12s ease-out, box-shadow .12s ease-out;
+}
+/* Going from page to page: a short cross-fade of the page, while the rail stays where it is. */
+@view-transition { navigation: auto; }
+.rail { view-transition-name: rail; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .14s; }
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+  .bulk { transition: none; }
+  .btn, .rail nav a, .jump-open, input, select, textarea, .seg label, .subtabs a, .tabs a, .chip, .choice label, .subnav a, .year .w, .tt tbody td, details.family > summary { transition: none; }
+}
+html { scrollbar-color: var(--rule-2) transparent; }
+.btn.lg { height: 40px; padding: 0 var(--s4); justify-content: center; }
+kbd { font: 600 10px/1 var(--font); font-variation-settings: "wdth" 85; letter-spacing: 0.02em; padding: 3px 5px; border: 1px solid currentColor; border-radius: var(--radius); opacity: 0.75; white-space: nowrap; }
+
+/* A collection's poster in a row. The poster is content (DESIGN.md): it sits in the row, never behind it. */
+.thumb { display: block; flex: none; width: 28px; height: 42px; border-radius: 2px; object-fit: cover; background: var(--hover); }
+.thumb.sm { width: 20px; height: 30px; }
+.thumb.lg { width: 48px; height: 72px; }
+.thumb.none { background: transparent; border: 1px dashed var(--rule-2); }
+.tt.mid td { vertical-align: middle; }
+.tt.mid td.sw { padding-top: 0; padding-bottom: 0; line-height: 0; }
+.tt.mid td.sw .inline-form { display: flex; align-items: center; }
+.tt.mid td.pst { width: 38px; padding: 5px 0 5px 10px; }
+.tt.mid td.pst + td { padding-left: 12px; }
+.tt.mid tr.faint .thumb { opacity: 0.45; filter: grayscale(1); }
+.tt.mid tr.faint td.coll a { color: var(--ink-2); }
+/* A title's poster from Jellyfin covers its typeset name; with no poster, the name is what shows. */
+.poster.type { position: relative; }
+.poster.type img { position: absolute; inset: -1px; width: calc(100% + 2px); height: calc(100% + 2px); object-fit: cover; border-radius: 2px; }
+.item .poster { width: 44px; }
+
+/* Home: what appears next, as Jellyfin will show it. */
+.dep-row { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s3); }
+.dep-art { display: flex; flex: none; }
+.dep-art .thumb { box-shadow: 0 0 0 2px var(--yellow); }
+.dep-art .thumb + .thumb { margin-left: -22px; }
+.next-panel .dep { flex-wrap: wrap; row-gap: 4px; }
+
+/* The year strip: neighbouring collections keep a gap, and today's date stays readable over them. */
+.year .today { z-index: 1; }
+.year .today b { background: var(--paper); padding: 0 4px; right: 6px; }
+
+/* Tabs beside a page's title sit on the title bar's own rule. */
+.top .tabs { align-self: stretch; align-items: flex-end; border-bottom: 0; margin-bottom: calc(var(--s4) * -1 - 1px); }
+.top .tabs a { padding: 0 0 19px; border-bottom-width: 2px; margin-bottom: 0; }
+.top .tabs a:hover { color: var(--ink); }
+
+/* Collections: families that are folded away read as one list, not as islands. */
+.content:has(> .family) { gap: 0; }
+.family + .family { margin-top: var(--s7); }
+details.family + details.family { margin-top: 0; }
+details.family > summary { padding: var(--s4) 0; }
+details.family + details.family > summary { border-top: 1px solid var(--rule); }
+details.family:not([open]) > summary:hover h2 { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+details.family[open] { margin-bottom: var(--s6); }
+details.family[open] > summary { border-top: 2px solid var(--ink); }
+
+/* Inbox: the bar of actions is paper until something is ticked, then it posts yellow (app.js marks it idle; without
+   scripting it stays yellow, as before). */
+.bulk.idle { background: var(--paper); color: var(--ink); border-top-color: var(--ink); border-bottom: 1px solid var(--rule); }
+.bulk.idle .btn:not(.primary) { color: var(--ink); border-color: var(--rule-2); }
+.bulk.idle .btn.primary { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.bulk.idle select { color: var(--ink); border-color: var(--rule-2); background-image: linear-gradient(45deg, transparent 50%, var(--ink-2) 50%), linear-gradient(135deg, var(--ink-2) 50%, transparent 50%); }
+.bulk.idle .isolate { border-left-color: var(--rule); }
+.bulk.idle .check input { accent-color: var(--ink); }
+.bulk { transition: background-color .12s ease-out; }
+.bulk-n { font-weight: 400; margin-right: var(--s3); }
+/* Inbox: the collection a group of changes belongs to. */
+.grp-head .thumb { margin: -2px 0; }
+
+/* The rail's way into the jump box. */
+.jump-open { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: var(--s3); width: calc(100% - 2 * var(--s3)); height: 32px; margin: 0 var(--s3) var(--s3); padding: 0 10px 0 11px; border: 1px solid var(--rail-rule); border-radius: var(--radius); color: var(--rail-ink-2); font-size: var(--fs-sm); cursor: pointer; }
+.jump-open:hover { border-color: var(--rail-ink-2); color: var(--rail-ink); }
+.jump-open:focus-visible { outline: 2px solid var(--yellow); outline-offset: 2px; }
+.jump-open kbd { margin-left: auto; }
+@media (max-width: 980px) {
+  .jump-open { justify-content: center; padding: 0; width: 40px; margin: 0 auto var(--s2); }
+  .jump-open .lbl, .jump-open kbd { display: none; }
+}
+@media (max-width: 640px) {
+  .jump-open { display: none; }
+  .tt.mid td.sw, .tt.mid th.sw { width: 52px; }
+  .dep-art .thumb + .thumb { display: none; }
+}
+
+/* The jump box. The one surface that sits over the page: ruled in ink like everything else, on a dimmed page, no shadow. */
+.palette { width: min(560px, calc(100vw - 32px)); max-height: min(70vh, 520px); margin: 12vh auto auto; padding: 0; overflow: hidden; border: 2px solid var(--ink); border-radius: var(--radius); background: var(--paper); color: var(--ink); }
+.palette::backdrop { background: rgb(11 12 14 / 0.5); }
+.palette[open] { animation: palette-in .16s cubic-bezier(0.16, 1, 0.3, 1); }
+@keyframes palette-in { from { opacity: 0; transform: translateY(-6px); } }
+.palette form { display: grid; grid-template-rows: auto minmax(0, 1fr); max-height: min(70vh, 520px); }
+.palette-q { display: flex; align-items: center; gap: var(--s3); padding: 0 var(--s4); border-bottom: 1px solid var(--rule); color: var(--ink-2); }
+.palette-q input { border: 0; height: 48px; padding: 0; background: transparent; font-size: var(--fs-lg); outline: none; }
+.palette ul { list-style: none; margin: 0; padding: 6px 0; overflow-y: auto; overscroll-behavior: contain; }
+.palette li a { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s4); padding: 7px var(--s4); text-decoration: none; font-weight: 550; }
+.palette li a span { flex: none; font-weight: 400; font-size: var(--fs-sm); color: var(--ink-3); }
+.palette li a:hover { background: var(--hover); }
+.palette li a[aria-selected="true"] { background: var(--yellow); color: var(--yellow-ink); }
+.palette li a[aria-selected="true"] span { color: var(--yellow-ink); }
+.palette-empty { padding: var(--s4); color: var(--ink-2); }
+@media (prefers-reduced-motion: reduce) { .palette[open] { animation: none; } }
+
+/* Sign-in and setup: the form on paper, the collections on the rail's black beside it. */
+.auth { min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); }
+.auth-form { display: grid; place-items: center; padding: var(--s6) max(var(--s5), env(safe-area-inset-left, 0px)); }
+.auth form { width: min(360px, 100%); display: grid; gap: var(--s4); }
+.auth-brand { display: flex; align-items: center; gap: var(--s3); margin-bottom: var(--s6); font-weight: 750; font-size: var(--fs-lg); letter-spacing: -0.01em; font-variation-settings: "wdth" 88; line-height: 1.1; }
+.auth-brand small { display: block; font-weight: 400; font-size: var(--fs-xs); color: var(--ink-2); letter-spacing: 0; margin-top: 2px; font-variation-settings: "wdth" 100; }
+.auth h1 { font-size: var(--fs-2xl); font-weight: 750; letter-spacing: -0.01em; font-variation-settings: "wdth" 88; }
+.auth form > p { color: var(--ink-2); margin-top: calc(var(--s2) * -1); }
+.auth-server { color: var(--ink); font-weight: 550; overflow-wrap: anywhere; }
+.auth-err { color: var(--red); font-weight: 550; }
+.auth .btn.lg { margin-top: var(--s2); }
+.auth-board { background: var(--rail); color: var(--rail-ink); display: grid; align-content: center; justify-items: center; gap: var(--s6); padding: var(--s7) var(--s6); overflow: hidden; }
+.auth-board ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s5) var(--s4); width: min(520px, 100%); }
+.auth-board li { display: grid; gap: 2px; font-size: var(--fs-xs); }
+.auth-board img { display: block; width: 100%; height: auto; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 2px; background: var(--rail-rule); margin-bottom: 6px; }
+.auth-board b { font-weight: 650; font-variation-settings: "wdth" 85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.auth-board li span { color: var(--rail-ink-2); font-variation-settings: "wdth" 85; }
+.auth-board p { width: min(520px, 100%); padding-top: var(--s3); border-top: 1px solid var(--rail-rule); color: var(--rail-ink-2); font-size: var(--fs-sm); }
+@media (max-width: 900px) {
+  .auth { grid-template-columns: minmax(0, 1fr); }
+  .auth-board { display: none; }
+}

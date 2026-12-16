@@ -918,6 +918,24 @@ Each entry is a short ADR: context, options, recommendation, consequences.
 ---
 
 
+### ADR-048 Show the posters, a jump box, and a craft pass: Decided (16 Dec)
+- **Context.** You asked for the app to be something people want to use. A look at every page on the sample library found the Timetable direction (DESIGN.md) sound and the pages correct, and three things missing.
+  - **The product's own art was hidden.** ADR-045 gave every ready-made collection a poster, and only that collection's page showed it. Collections was nineteen rows of text.
+  - **No fast way around.** With every family on there are over 130 collections, reached by scrolling.
+  - **Small defects:** rows whose switch, name and status sat at different heights; a page of yellow switches; large gaps between folded families; collections touching in the year strip; nothing moving between states.
+- **Decision.**
+  - **Posters in rows** (`PosterThumb` in `src/web/ui.tsx`): Collections, Home's *Next change*, the Inbox's group heads. Titles on a collection's page show Jellyfin's poster over their typeset name; `app.js` removes an image that fails, so the name is what's left. The timetable on Home stays text: its density is the point.
+  - **Small copies** (`src/web/thumbs.ts`): `GET /collections/:id/poster?w=96|192|320` answers a WebP of that width, resized once with sharp and kept in memory (400 at most, oldest out first). The key is the poster's own key (ADR-042), so a changed poster is a new copy. Any other width gets the poster itself.
+  - **Jump box:** a `<dialog>` in the layout, opened by Ctrl/⌘ K, "/" or the rail's *Jump to…*. `GET /palette.json` lists the pages and every collection (those on first); `app.js` asks for it the first time the box opens and filters as you type. Without scripting the button isn't shown and the navigation does the same job.
+  - **Sign-in and setup:** the form on paper, six bundled posters with their names and dates on the rail's black. `GET /art/:key` serves those six without a session. They ship in the image and are the same everywhere; names and dates are read from the presets, so the board can't claim something the app doesn't do.
+  - **Yellow kept for "next" and "selected"** (The Posted Departure Rule): the on/off switch is ink when on, and the Inbox's bulk bar is paper until something is ticked.
+  - **Motion:** 120 ms eases on state changes, a 140 ms cross-fade between pages (`@view-transition`), a 160 ms entrance for the jump box. All off under `prefers-reduced-motion`.
+- **Consequences.**
+  - `/art/:key` is the second route, after `/static`, that answers without a session. It serves only the six keys in `AUTH_ART`.
+  - A collection's Titles page asks Jellyfin (through the app) for up to one poster per title shown, cached by the browser for a day.
+  - The jump box is the app's one overlay. It's ruled in ink on a dimmed page, with no shadow, so The Ruled Not Raised Rule holds.
+  - DESIGN.md describes the switch, the poster thumbnails, the jump box, the sign-in board and the motion.
+
 ## Open questions
 
 **Decided on 2 Nov:**

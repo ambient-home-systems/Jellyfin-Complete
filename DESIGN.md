@@ -184,14 +184,14 @@ The direction lends type, palette, density and one signature move; layout, navig
 A poster palette: near-white paper, near-black ink, one committed yellow and one alarm red.
 
 ### Primary
-- **Timetable Yellow** (`timetable-yellow`): a solid panel or fill that means "next" or "selected". It posts the next-change panel, the next rows in the timetable, the next window in the year strip, the opening-date chip, the current rail item, the selected segment, the bulk-selection bar, selected table rows, and text selection. It also fills the degraded-state dot and the dry-run notice (a held state that is waiting, not failing). Text on yellow is always `yellow-ink`; yellow is unchanged in dark mode.
+- **Timetable Yellow** (`timetable-yellow`): a solid panel or fill that means "next" or "selected". It posts the next-change panel, the next rows in the timetable, the next window in the year strip, the opening-date chip, the current rail item, the selected segment, the bulk-selection bar, selected table rows, and text selection. It also fills the degraded-state dot and the dry-run notice (a held state that is waiting, not failing), and the current result in the jump box. The Inbox's bulk bar is paper until something is ticked. Text on yellow is always `yellow-ink`; yellow is unchanged in dark mode.
 
 ### Secondary
 - **Signal Red** (`signal-red`, dark `signal-red-dark`): failures and the today hand only. Failing-state dots, field errors, invalid input borders, a full cap meter, and the red today line with its disc on the year strip. It is also the hover/focus color of destructive buttons, never their resting color.
 
 ### Neutral
 - **Paper** (`paper`, dark `paper-dark`): the ground of every surface, including inputs and buttons.
-- **Ink** (`ink`, dark `ink-dark`): text, 2px section rules, primary buttons, live windows, checkbox accent, the focus ring in light mode.
+- **Ink** (`ink`, dark `ink-dark`): text, 2px section rules, primary buttons, live windows, checkbox accent, an on/off switch that is on, the focus ring in light mode.
 - **Ink 2** (`ink-2`): secondary text, column heads, remarks, crumbs.
 - **Ink 3** (`ink-3`): faint text: hints, disabled labels, axis ticks.
 - **Rule** (`rule`): the 1px hairline between rows and around chips and choices.
@@ -247,7 +247,7 @@ Responsiveness is container-query driven on the app frame (`container: app`), no
 
 ## Elevation & Depth
 
-Flat. The product has no shadows, no blurs and no layered surfaces; depth is conveyed by rules and ink. A 2px ink top rule opens a panel or form section, a 2px ink underline sits under table heads, 1px ink rules sit under month bands, and 1px `rule` hairlines separate rows. Sticky elements (preview, drawer, sub-nav, bulk bar) stick without a shadow.
+Flat. The product has no shadows and no blurs; depth is conveyed by rules and ink. One surface sits over the page, the jump box: a 2px ink border on a dimmed page, still without a shadow. A 2px ink top rule opens a panel or form section, a 2px ink underline sits under table heads, 1px ink rules sit under month bands, and 1px `rule` hairlines separate rows. Sticky elements (preview, drawer, sub-nav, bulk bar) stick without a shadow.
 
 ### Named Rules
 **The Ruled Not Raised Rule.** Grouping is a heavy rule above, never a box with a shadow or a tinted fill.
@@ -313,10 +313,26 @@ Twelve equal month columns on hairline gridlines under a 1px ink baseline, with 
 ### Next-Change Panel
 The one yellow panel on the dashboard: yellow fill under a 2px yellow-ink top rule, the departure set in Display type, the opening and closing rows, the plan summary, and an on-yellow button.
 
+### Switch
+One click turns a collection on or off. 44 by 24px, fully round. **Off:** a 1.5px `rule-2` outline with a `rule-2` knob at the left. **On:** solid ink with a paper knob at the right. Never yellow: a page of switches would spend the color that means "next".
+
+### Poster Thumbnails
+A collection's poster in a row: 28 by 42px (20 by 30 in the Inbox's group heads, 48 by 72 in the Next-Change panel, where up to three overlap), 2px radius, no border. Content, not decoration: always beside the collection's name, never behind text. A collection that is off shows it desaturated at 45%; a collection with no poster keeps a dashed empty frame so rows align. On a collection's page each title shows Jellyfin's poster over its name set small in the frame; the name is the fallback.
+
+### Jump Box
+A dialog 560px wide, 12vh from the top: a 48px borderless input in Title type over a hairline, then results on 7px 16px rows with their kind (Page, Settings, Collection) in ink-3 at the right. The current result is solid yellow. Opened with Ctrl/⌘ K, "/", or the rail's outlined *Jump to…* button, which carries the shortcut in a `kbd` chip.
+
+### Sign-in Board
+Sign-in and setup split the page: the form on paper (brand, a Headline-weight title at 1.75rem, a 40px primary button), and on the rail's black a three-column grid of six bundled posters, each captioned with its name (650, width 85) and dates (rail-ink-2). Hidden below 900px.
+
 ### Notices and Meters
 - **Service notice:** dot, bold name, ink-2 detail and a Retry button on a hairline row. Healthy services share one line.
 - **Banner:** a full-width yellow strip under the top bar for the held dry-run state.
 - **Cap meter:** an 80px by 6px bar on `rule` filled in ink, red when the cap is full, beside a running total (7/10).
+
+## Motion
+
+State changes ease over 120ms (`ease-out`): hover fills, borders, text color. Moving between pages cross-fades the page over 140ms while the rail stays still. The jump box arrives over 160ms, 6px from above. Nothing else moves, and all of it is off under `prefers-reduced-motion`.
 
 ## Do's and Don'ts
 

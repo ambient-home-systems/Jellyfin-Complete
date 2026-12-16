@@ -2,6 +2,28 @@
 
 Versions follow [semantic versioning](https://semver.org). The release workflow publishes the section matching a tag as that release's notes. 0.5.0 is the first published release.
 
+## 0.24.0 — 16 Dec 2026
+
+A pass over how the app looks and feels (ADR-048). Nothing about what it does to Jellyfin has changed.
+
+- **Posters where the collections are.** The app has made its own posters since 0.19.0, but only a collection's own page showed one.
+  - **Collections:** every row shows its poster. A collection that's off shows it faded.
+  - **Home:** *Next change* shows the posters of what appears next. **Inbox:** each group of changes shows its collection's poster.
+  - **A collection's Titles:** each title shows its poster from Jellyfin. A title with none keeps its name in the frame.
+  - Lists get small copies (a few KB each), made once and kept in memory, so a page of thirty collections doesn't fetch thirty full posters.
+- **Jump box.** Press **Ctrl K** (**⌘K** on a Mac) or **/** on any page, or choose **Jump to…** in the side menu. Type part of a page's or collection's name, then Enter.
+- **Sign-in and setup pages** show six of the ready-made collections with their dates beside the form. They're the same on every install and show nothing about yours.
+- **Yellow means "next" or "selected" again.**
+  - A collection's on/off switch is black when on, not yellow, so a page of nineteen switches isn't a page of yellow.
+  - The Inbox's bar of actions is plain until you tick something. Then it turns yellow and says how many are ticked.
+- **Smaller fixes**
+  - Collections: switches, names and statuses now line up in each row, and the families you haven't turned on read as one list instead of five blocks with large gaps.
+  - Home's year strip: collections that follow each other keep a gap, and today's date stays readable over them.
+  - Tabs beside a page's title (Inbox, Collections) sit on the title bar's rule.
+  - Inbox: "Its dates begin 2026-12-26" now reads "Its dates begin Sat 26 Dec".
+  - Buttons, rows and menus ease between states, and moving between pages cross-fades. Both are off when your system asks for reduced motion.
+- The README shows the app.
+
 ## 0.23.0 — 30 Nov 2026
 
 - **Missing titles: a title you pick is sent even if it isn't out yet.** An announced movie was skipped as "not released yet", so there was no way to put one in Radarr to keep track of it.

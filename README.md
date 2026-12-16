@@ -9,6 +9,16 @@
 
 Kometa-style collections for Jellyfin: seasonal collections that appear and disappear on their dates, built from IMDb, TMDb, MDBList, Letterboxd and more. Nothing changes in your library until you approve it.
 
+<p align="center">
+  <img src="docs/screenshots/collections.webp" alt="The Collections page: each seasonal collection with its poster, its dates, how many of your titles it has, and when it next appears." width="880">
+</p>
+
+| Home: what needs you, what broke, what's next | Inbox: nothing changes until you approve it |
+|---|---|
+| ![Home, with the year's collections on a strip and the next change on yellow.](docs/screenshots/home.webp) | ![The Inbox, with one collection's changes waiting for approval.](docs/screenshots/inbox.webp) |
+
+<sub>Screenshots show the small sample library from <code>scripts/dev-fake-jellyfin.ts</code>.</sub>
+
 - **Kometa's seasonal collections.** All 19, including Christmas, Halloween, Valentine's and the awareness months, built from the same lists and searches as Kometa. Each opens at local midnight on its first day and goes away after its last.
 - **Holiday episodes.** Christmas, Halloween and Thanksgiving episodes from the shows you own.
 - **New and recent.** Newly Released Movies and Shows, New Episodes and Recently Added, kept up to date every night, like Kometa's basic collections.

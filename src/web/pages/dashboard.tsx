@@ -1,6 +1,6 @@
 /** @jsxImportSource hono/jsx */
 import type { Child, FC } from 'hono/jsx';
-import { Icon, Dot, Csrf, fmtDate, fmtTime, fmtAgo, plural } from '../ui.js';
+import { Icon, Dot, Csrf, PosterThumb, fmtDate, fmtTime, fmtAgo, plural } from '../ui.js';
 import type { dashboardModel } from '../model.js';
 import { RunProgress } from './run-progress.js';
 import { APPROVAL_ROWS, APPROVAL_DOING, DATE_CHANGE, names, sentence, whenNext } from '../terms.js';
@@ -178,7 +178,11 @@ export const Dashboard: FC<{ m: M; csrf: string }> = ({ m, csrf }) => {
               <div class="section-head"><h2 id="next-h">Next change</h2>{daysAway !== null ? <span class="aside">{daysAway === 0 ? 'today' : `in ${plural(daysAway, 'day')}`}</span> : null}</div>
               {nextAt ? (
                 <>
-                  <p class="dep"><span class="d">{fmtDate(nextAt, m.tz)}</span><span class="t num">{fmtTime(nextAt, m.tz)}</span></p>
+                  <div class="dep-row">
+                    <p class="dep"><span class="d">{fmtDate(nextAt, m.tz)}</span><span class="t num">{fmtTime(nextAt, m.tz)}</span></p>
+                    {/* What's about to appear, as Jellyfin will show it: up to three posters. */}
+                    <span class="dep-art">{m.next.filter((c) => c.def.poster.kind !== 'none').slice(0, 3).map((c) => <PosterThumb def={c.def} size="lg" />)}</span>
+                  </div>
                   <ul class="rows">
                     {m.next.map((c) => (
                       <li>
@@ -205,7 +209,7 @@ export const Dashboard: FC<{ m: M; csrf: string }> = ({ m, csrf }) => {
               <div class="months" aria-hidden="true">{months.map((mo) => <span>{mo}</span>)}</div>
               <div class="lanes" style={`height:${m.strip.lanes * 24 + 10}px`}>
                 {m.strip.bars.map((b) => (
-                  <a class={`w ${b.state}`} href={b.href} style={`left:${b.left.toFixed(3)}%;width:${b.width.toFixed(3)}%;top:${b.lane * 24 + 6}px`} title={b.tip} aria-label={b.tip}>{b.label}</a>
+                  <a class={`w ${b.state}`} href={b.href} style={`left:${b.left.toFixed(3)}%;width:calc(${b.width.toFixed(3)}% - 2px);top:${b.lane * 24 + 6}px`} title={b.tip} aria-label={b.tip}>{b.label}</a>
                 ))}
                 <span class="today" style={`left:${todayPct.toFixed(3)}%`}><b>Today · {fmtDate(m.now, m.tz, { day: 'numeric', month: 'short' })}</b></span>
               </div>

@@ -352,3 +352,57 @@ describe('web', () => {
 });
 
 export type { AppContext };
+
+describe('posters in lists, the sign-in board and the jump box (ADR-048)', () => {
+  const world = async () => {
+    const t = setup();
+    await t.web.request('/setup', form({ url: FAKE_URL, apiKey: t.fake.apiKey, setupCode: t.app.setupCode ?? '' }));
+    const { cookie } = await signIn(t.web);
+    return { ...t, cookie };
+  };
+
+  it('shows the app’s own posters beside the sign-in form without a session, and nothing else', async () => {
+    const { web } = await world();
+    const page = await (await web.request('/login')).text();
+    expect(page).toContain('/art/seasonal-christmas');
+    expect(page).toContain('Christmas Movies');
+    const art = await web.request('/art/seasonal-christmas');
+    expect(art.status).toBe(200);
+    expect(art.headers.get('content-type')).toBe('image/webp');
+    const meta = await (await import('sharp')).default(Buffer.from(await art.arrayBuffer())).metadata();
+    expect(meta.width).toBe(320);
+    // Only the posters the board names: no other key, and nothing of this install's.
+    expect((await web.request('/art/seasonal-easter')).status).toBe(404);
+    expect((await web.request('/art/..%2Fx')).status).toBe(404);
+    expect((await web.request('/palette.json')).status).toBe(302);
+  });
+
+  it('gives a list a small copy of a collection’s poster, and the poster itself otherwise', async () => {
+    const { web, cookie } = await world();
+    const list = await (await web.request('/collections', { headers: { cookie } })).text();
+    const src = list.match(/src="(\/collections\/\d+\/poster\?w=96[^"]*)"/)?.[1]?.replace(/&amp;/g, '&');
+    expect(src).toBeTruthy();
+    const small = await web.request(src!, { headers: { cookie } });
+    expect(small.headers.get('content-type')).toBe('image/webp');
+    const sharp = (await import('sharp')).default;
+    expect((await sharp(Buffer.from(await small.arrayBuffer())).metadata()).width).toBe(96);
+    // A width the pages never ask for isn't made (or kept): the poster comes back as it is.
+    const full = await web.request(src!.replace('w=96', 'w=97'), { headers: { cookie } });
+    expect((await sharp(Buffer.from(await full.arrayBuffer())).metadata()).width).toBe(1000);
+  });
+
+  it('lists every page and collection for the jump box', async () => {
+    const { web, cookie } = await world();
+    const entries = (await (await web.request('/palette.json', { headers: { cookie } })).json()) as { label: string; href: string; hint: string }[];
+    expect(entries.find((e) => e.label === 'Inbox')).toEqual({ label: 'Inbox', href: '/review', hint: 'Page' });
+    const xmas = entries.find((e) => e.label === 'Christmas Movies');
+    expect(xmas?.href).toMatch(/^\/collections\/\d+$/);
+    expect(xmas?.hint).toBe('Collection');
+    // Collections that are on come before those that are off.
+    const firstOff = entries.findIndex((e) => e.hint === 'Collection · off');
+    expect(firstOff).toBeGreaterThan(entries.findIndex((e) => e.label === 'Christmas Movies'));
+    const page = await (await web.request('/collections', { headers: { cookie } })).text();
+    expect(page).toContain('id="palette"');
+    expect(page).toContain('data-palette-open');
+  });
+});

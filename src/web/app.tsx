@@ -24,6 +24,7 @@ import { RunProgress } from './pages/run-progress.js';
 import { CollectionsList, CollectionEditor, CollectionRow, FamilyCount, ToggleStatus, NewCollection, Preview, ParityPanel, EDITOR_TABS, type EditorTab, type PreviewItem } from './pages/collections.js';
 import { parity } from '../domain/parity.js';
 import { cachedPlan } from './plan-cache.js';
+import { thumb, isThumbWidth } from './thumbs.js';
 import { Missing, ArrOptionsFields, parseArrOptions } from './pages/missing.js';
 import { missingModel } from './missing-model.js';
 import { fingerprint } from '../pipeline/planner.js';
@@ -38,7 +39,8 @@ import type { OnboardingStep } from '../settings.js';
 import { Review } from './pages/review.js';
 import { Activity } from './pages/activity.js';
 import { SettingsConnections, SettingsLibraries, SettingsApprovals, SettingsSchedule, SettingsExtras, SettingsAdvanced, CONNECTIONS } from './pages/settings.js';
-import { Login, Setup } from './pages/auth.js';
+import { Login, Setup, AUTH_ART } from './pages/auth.js';
+import { bundledPosterBytes } from '../posters/bundled.js';
 import { Adoption } from './pages/adoption.js';
 import { runPipeline, currentRun, isRunning } from '../pipeline/run.js';
 import { forgetDecision } from '../pipeline/store.js';
@@ -94,6 +96,20 @@ export function createWeb(app: AppContext, opts: { scheduler?: boolean } = {}): 
 
   const root = relative(process.cwd(), join(APP_ROOT, 'public')) || '.';
   web.use('/static/*', serveStatic({ root, rewriteRequestPath: (p) => p.replace(/^\/static/, '') }));
+
+  // The app's own poster art on the sign-in and setup pages (ADR-048). It's the same for every install and says
+  // nothing about this one, so it needs no session.
+  web.get('/art/:key', async (c) => {
+    const key = c.req.param('key');
+    if (!AUTH_ART.includes(key)) return c.notFound();
+    try {
+      const img = await thumb(`bundled:${key}`, 320, async () => ({ bytes: await bundledPosterBytes(key), type: 'image/jpeg' }));
+      if (!img) return c.notFound();
+      return c.body(Buffer.from(img.bytes), 200, { 'content-type': img.type, 'cache-control': 'public, max-age=604800' });
+    } catch {
+      return c.notFound();
+    }
+  });
 
   web.get('/healthz', (c) => {
     try {
@@ -211,6 +227,23 @@ export function createWeb(app: AppContext, opts: { scheduler?: boolean } = {}): 
 
   /** A path inside the app to go back to, from a form's "next" field; anything else is ignored. */
   const localPath = (v: unknown, fallback: string) => { const p = String(v ?? ''); return /^\/(?!\/)[\w\-/?=&#.]*$/.test(p) ? p : fallback; };
+
+  // What the jump box can open (ADR-048): every page, then every collection by name. Asked for once, when it's first opened.
+  web.get('/palette.json', (c) => {
+    const pages: [string, string, string][] = [
+      ['Home', '/', 'Page'], ['Inbox', '/review', 'Page'], ['Collections', '/collections', 'Page'], ['New collection', '/collections/new', 'Page'],
+      ['Already in Jellyfin', '/adoption', 'Page'], ['History', '/activity', 'Page'], ['Library health', '/health', 'Inbox'], ['Missing titles', '/missing', 'Inbox'],
+      ['Connections', '/settings', 'Settings'], ['Libraries and region', '/settings/libraries', 'Settings'], ['Approvals', '/settings/approvals', 'Settings'],
+      ['Schedule', '/settings/schedule', 'Settings'], ['Extras', '/settings/extras', 'Settings'], ['Advanced', '/settings/advanced', 'Settings'],
+    ];
+    const defs = app.db.select({ id: definition.id, name: definition.name, enabled: definition.enabled }).from(definition).all()
+      .sort((x, y) => Number(y.enabled) - Number(x.enabled) || x.name.localeCompare(y.name));
+    c.header('Cache-Control', 'private, no-store');
+    return c.json([
+      ...pages.map(([label, href, hint]) => ({ label, href, hint })),
+      ...defs.map((d) => ({ label: d.name, href: `/collections/${d.id}`, hint: d.enabled ? 'Collection' : 'Collection · off' })),
+    ]);
+  });
 
   web.get('/', (c) => {
     const ob = app.settings().onboarding;
@@ -470,10 +503,13 @@ export function createWeb(app: AppContext, opts: { scheduler?: boolean } = {}): 
   web.get('/collections/:id/poster', async (c) => {
     const def = loadDefinition(app.db, Number(c.req.param('id')));
     if (!def) return c.notFound();
+    const load = () => readPoster(def.poster, { fetch: app.fetch, postersDir: postersDir(app.config.configDir) });
+    // ?w= asks for a small copy, for lists (ADR-048). Without it, the poster as Jellyfin gets it.
+    const w = Number(c.req.query('w'));
     try {
-      const img = await readPoster(def.poster, { fetch: app.fetch, postersDir: postersDir(app.config.configDir) });
+      const img = isThumbWidth(w) ? await thumb(posterKey(def.poster) ?? '', w, load) : await load();
       if (!img) return c.text('No poster', 404);
-      return c.body(Buffer.from(img.bytes), 200, { 'content-type': img.type, 'cache-control': 'private, max-age=300' });
+      return c.body(Buffer.from(img.bytes), 200, { 'content-type': img.type, 'cache-control': isThumbWidth(w) ? 'private, max-age=86400' : 'private, max-age=300' });
     } catch (e) {
       return c.text(`Poster unavailable: ${(e as Error).message}`, 502);
     }
