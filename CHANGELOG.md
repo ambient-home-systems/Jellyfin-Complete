@@ -2,6 +2,15 @@
 
 Versions follow [semantic versioning](https://semver.org). The release workflow publishes the section matching a tag as that release's notes. 0.5.0 is the first published release.
 
+## 0.24.2 — 17 Dec 2026
+
+A pass over colour, type and style (ADR-053). Nothing about what the app does to Jellyfin has changed.
+
+- **Calmer lists.** Collection names in Collections and on Home are underlined only when you point at them. A collection's everyday status is plain text, so *3 to approve* and *source failing* stand out.
+- **One bold.** Names and figures picked out in text share one weight, where before the same name was heavier on some pages than others.
+- **Library health's figures** are set like the date in *Next change*: heavy and narrow.
+- **Small fixes:** code is one size everywhere; the rail's *Approving everything first* is no longer yellow text (its yellow dot says it).
+
 ## 0.24.1 — 16 Dec 2026
 
 A second pass over how the app looks (ADR-052). Nothing about what it does to Jellyfin has changed.

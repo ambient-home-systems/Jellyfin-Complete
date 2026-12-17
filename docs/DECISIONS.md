@@ -951,6 +951,23 @@ Each entry is a short ADR: context, options, recommendation, consequences.
   - No route, setting or stored data changes. Bulk selection on Library health still posts `sel` values of `id|kind`.
   - A finding's kind is said once per group, so a screen reader hears it in the group head and in each checkbox's label.
 
+### ADR-053 A type and colour pass: Decided (17 Dec)
+- **Context.** You asked for the review again, this time on colour, fonts and overall style. Every page was measured in a browser in light and dark: the computed size, weight, width and colour of every piece of text.
+  - **Colour held.** Eight text colours across fifteen pages, every one a token, in both themes. Red only on failures and the today hand, yellow only as a fill (one exception, below).
+  - **Type had drifted.** 45 size, weight and width combinations. A collection's name was 600 in one table and 700 in the next, because `<b>` fell back to the browser's 700. `<code>` came in three sizes (0.92 of its surroundings). Library health's big figures were 700 at width 85, beside a departure figure at 750, width 70.
+  - **Noise in the lists.** Every collection name in Collections and Home's timetable was underlined, and every row's routine status sat in a box. Nineteen underlines and nineteen boxes in one column, so the two chips that mattered (3 to approve, source failing) didn't stand out.
+  - **Yellow as text.** The rail's "Approving everything first" was set in yellow, against The Posted Departure Rule.
+- **Decision.**
+  - One emphasis weight: `b` and `strong` are 650. Headings keep 700 and 750.
+  - Names in tables (`td.coll`) are underlined on hover and keyboard focus, not at rest, like the names on Home's answer rows, the next-change panel and the Inbox's group heads already were.
+  - A collection's routine status ("Waiting for its dates", "No titles in your library") is plain ink-2 or ink-3 text. Chips stay for Live, Needs your approval, Already in Jellyfin, a count to approve and a failing source.
+  - Big figures take the departure figure's voice: 750, width 70.
+  - `code` is 0.75rem wherever it sits.
+  - The rail's approval mode is said in the rail's ink; its yellow dot carries the held state.
+- **Consequences.**
+  - 45 type combinations became 41; most of the rest are form controls and one-off roles DESIGN.md names.
+  - No route, data or behaviour changes.
+
 ## Open questions
 
 **Decided on 2 Nov:**

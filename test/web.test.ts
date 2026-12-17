@@ -382,6 +382,8 @@ describe('posters in lists, the sign-in board and the jump box (ADR-051)', () =>
     const list = await (await web.request('/collections', { headers: { cookie } })).text();
     const src = list.match(/src="(\/collections\/\d+\/poster\?w=96[^"]*)"/)?.[1]?.replace(/&amp;/g, '&');
     expect(src).toBeTruthy();
+    // A row's routine status is plain text; a chip is kept for what needs you (ADR-053).
+    expect(list).not.toMatch(/<span class="chip(?: faint)?">(Waiting for its dates|No titles in your library)</);
     const small = await web.request(src!, { headers: { cookie } });
     expect(small.headers.get('content-type')).toBe('image/webp');
     const sharp = (await import('sharp')).default;

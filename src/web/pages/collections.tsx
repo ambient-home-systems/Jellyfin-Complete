@@ -22,7 +22,7 @@ const StatusChip: FC<{ r: Row }> = ({ r }) => (
   r.status.kind === 'live' ? <span class="chip solid">Live</span>
     : r.waitingForAdoption ? <a class="chip" href="/adoption">{r.status.label}</a>
     : r.status.label === 'Needs your approval' ? <a class="chip y" href={`/review?def=${r.def.id}`}>{r.status.label}</a>
-    : <span class={`chip${r.status.kind === 'scheduled' ? '' : ' faint'}`}>{r.status.label}</span>
+    : <span class={r.status.kind === 'scheduled' ? 'muted' : 'faint'}>{r.status.label}</span>
 );
 
 /** What flipping the switch just did, said in the row itself, with a way back. */
