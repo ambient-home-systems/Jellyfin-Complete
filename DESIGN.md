@@ -204,6 +204,8 @@ A poster palette: near-white paper, near-black ink, one committed yellow and one
 
 **The Posted Departure Rule.** Yellow is a committed solid fill for the next change and for selection (plus the held/degraded state). It is never an accent stripe, gradient, border-only highlight or decoration.
 
+Yellow is never a text colour on paper or rail; where a held state needs saying, a yellow-filled dot says it beside ink text.
+
 **The Alarm Rule.** Red means something is failing, or it is the today hand. Nothing rests red; destructive actions turn red only on hover or focus.
 
 ## Typography
@@ -225,6 +227,8 @@ A poster palette: near-white paper, near-black ink, one committed yellow and one
 
 ### Named Rules
 **The Width Axis Rule.** Hierarchy in data comes from width and weight, not size: dates set at width 85 weight 650 with the time in 400 ink-2 beside them.
+
+**The One Bold Rule.** Inline emphasis (`b`, `strong`, a name in a row) is 650. Headings are 700, bands and the departure figure 750. Nothing else is bold.
 
 **The Tabular Figures Rule.** Every number (table cells, counts, times, the timetable) uses tabular figures so columns align.
 
@@ -277,7 +281,7 @@ The mode vocabulary: Off / Review / Auto, and other short exclusive choices (Mov
 - **Focus:** 2px focus outline inset.
 
 ### Chips
-- **Style:** 1px `rule` stroke, 3px radius, 0.75rem ink-2 text. Used for source provenance, phase markers, "suggests", "override".
+- **Style:** 1px `rule` stroke, 3px radius, 0.75rem ink-2 text. Used for source provenance, phase markers, "suggests", "override". A row's routine status is plain text, not a chip: a chip marks what needs you, so a column of them says nothing.
 - **Variants:** solid ink (pinned), yellow (the opening date of the next window), red outline (failing).
 
 ### Status Dots

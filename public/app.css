@@ -944,3 +944,19 @@ details.family[open] > summary { border-top: 2px solid var(--ink); }
   .bulk .isolate { margin-left: auto; padding-left: 0; border-left: 0; }
   .pager .faint { margin-left: 0; flex-basis: 100%; }
 }
+
+/* ───────── Type and colour pass (ADR-053) ───────── */
+/* One weight for a name or a figure picked out in running text and tables. Browsers default <b> to 700, which made the
+   same collection name 600 in one table and 700 in the next; headings keep 700 and 750. */
+b, strong { font-weight: 650; }
+/* Names in tables read as names: underlined on hover and focus, not at rest. A column of nineteen underlines is noise.
+   Matches the Home answer rows, the next-change panel and the Inbox's group heads, which already did this. */
+.tt td.coll a:not(.chip) { text-decoration: none; }
+.tt td.coll a:not(.chip):hover, .tt td.coll a:not(.chip):focus-visible { text-decoration: underline; }
+/* Big figures share the departure figure's voice: heavy and narrow. */
+.health-sum .big { font-weight: 750; font-variation-settings: "wdth" 70; letter-spacing: -0.005em; }
+/* Code is one size wherever it sits, not 0.92 of whatever is around it. */
+code { font-size: var(--fs-xs); }
+/* Yellow is a fill, never a text colour (The Posted Departure Rule): the rail's "Approving everything first" is said by
+   its yellow dot, in the rail's own ink. */
+.rail .foot .dry b { color: var(--rail-ink); }
